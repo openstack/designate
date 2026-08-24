@@ -952,6 +952,29 @@ class ApiV2ZonesTest(v2.ApiV2TestCase):
             # Check that the correct number of zones match
             self.assertEqual(correct_result, len(response.json['zones']))
 
+    def test_get_zones_filter_by_pool_id(self):
+        default_pool_id = CONF['service:central'].default_pool_id
+
+        # One zone in the default pool. Created before the second pool
+        # exists so that scheduling cannot place it anywhere else.
+        self.create_zone(fixture=0)
+
+        # And one in a second pool
+        second_pool = self.create_pool()
+        self.create_tsigkey(scope='POOL', resource_id=second_pool.id)
+        self.create_zone(fixture=1,
+                         attributes={'pool_id': second_pool.id})
+
+        for pool_id in (default_pool_id, second_pool.id):
+            response = self.client.get(
+                '/zones?pool_id=%s' % pool_id,
+                headers={'X-Test-Role': 'member'})
+
+            self.assertEqual(200, response.status_int)
+            self.assertEqual('application/json', response.content_type)
+            self.assertEqual(1, len(response.json['zones']))
+            self.assertEqual(pool_id, response.json['zones'][0]['pool_id'])
+
     def test_invalid_zones_filter(self):
         invalid_url = '/zones?id=155477ef-e6c5-4b94-984d-8fc68c0c1a14'
         self._assert_exception(

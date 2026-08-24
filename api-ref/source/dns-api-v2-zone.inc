@@ -128,6 +128,7 @@ Request
    - status: zone_status_filter
    - description: zone_description_filter
    - ttl: zone_ttl_filter
+   - pool_id: zone_pool_id_filter
 
 
 Response Parameters
