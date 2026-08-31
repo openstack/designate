@@ -21,7 +21,15 @@ repository.  See contrib/vagrant to create a vagrant VM.
    Perform the above step, and in addition set the backend driver and
    scheduler filters::
 
-    SCHEDULER_FILTERS=attribute,pool_id_attribute,in_doubt_default_pool
+    SCHEDULER_FILTERS=attribute,in_doubt_default_pool
+
+   **Warning:** Do not add ``pool_id_attribute`` to this list alongside
+   ``attribute``. The ``attribute`` filter requires every pool it keeps
+   to define every attribute key present on the zone, including
+   ``pool_id``, so any zone that specifies ``pool_id`` will have its
+   target pool removed by the ``attribute`` filter before
+   ``pool_id_attribute`` runs. See
+   ``doc/source/admin/pool-scheduler.rst`` for details.
 
    For multipool (two separate BIND instances)::
 
