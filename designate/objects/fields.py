@@ -180,6 +180,23 @@ class DomainField(StringFields):
                 raise ValueError(f'Host {host} is too long')
         if not value.endswith('.'):
             raise ValueError(f'Domain {value} does not end with a dot')
+        if len(value) >= 255:
+            raise ValueError(
+                f'The total length of {len(value)} characters exceeds '
+                'the maximum limit of 254 characters'
+            )
+        for host in domain[:-1]:
+            if not host:
+                raise ValueError(f'Domain {value} contains an empty label')
+            if host.startswith('-') or host.endswith('-'):
+                raise ValueError(
+                    f'Label {host} cannot start or end with a hyphen'
+                )
+            if not constants.RE_ZONE_LABEL_CHARS.match(host):
+                raise ValueError(
+                    f'Label {host} contains characters that are not '
+                    'allowed'
+                )
         if not constants.RE_ZONENAME.match(value):
             raise ValueError(f'Domain {value} is invalid')
         return value

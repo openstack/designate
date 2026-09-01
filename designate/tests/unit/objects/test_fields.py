@@ -33,6 +33,49 @@ class DomainFieldTest(oslotest.base.BaseTestCase):
             f'{sub_domain}.example.org.'
         )
 
+    def test_domain_field_total_length_too_long(self):
+        label = 'a' * 63
+        value = '.'.join([label] * 5) + '.'
+        self.assertRaisesRegex(
+            ValueError,
+            f'The total length of {len(value)} characters exceeds the '
+            'maximum limit of 254 characters',
+            fields.DomainField().coerce, mock.Mock(), mock.Mock(),
+            value
+        )
+
+    def test_domain_field_empty_label(self):
+        self.assertRaisesRegex(
+            ValueError,
+            r'Domain example\.\.org\. contains an empty label',
+            fields.DomainField().coerce, mock.Mock(), mock.Mock(),
+            'example..org.'
+        )
+
+    def test_domain_field_label_starts_with_hyphen(self):
+        self.assertRaisesRegex(
+            ValueError,
+            'Label -example cannot start or end with a hyphen',
+            fields.DomainField().coerce, mock.Mock(), mock.Mock(),
+            '-example.org.'
+        )
+
+    def test_domain_field_label_ends_with_hyphen(self):
+        self.assertRaisesRegex(
+            ValueError,
+            'Label example- cannot start or end with a hyphen',
+            fields.DomainField().coerce, mock.Mock(), mock.Mock(),
+            'example-.org.'
+        )
+
+    def test_domain_field_label_invalid_characters(self):
+        self.assertRaisesRegex(
+            ValueError,
+            r'Label exa\$mple contains characters that are not allowed',
+            fields.DomainField().coerce, mock.Mock(), mock.Mock(),
+            'exa$mple.org.'
+        )
+
 
 class EmailFieldTest(oslotest.base.BaseTestCase):
     def test_not_valid_email_field(self):
