@@ -1249,6 +1249,52 @@ class CentralServiceTest(designate.tests.functional.TestCase):
         self.assertFalse(zone.increment_serial)
         self.assertEqual('info@example.net', zone.email)
 
+    def _create_active_zone(self, **kwargs):
+        zone = self.create_zone(**kwargs)
+        zone.status = 'ACTIVE'
+        zone.action = 'NONE'
+        return self.storage.update_zone(self.admin_context, zone)
+
+    def test_update_zone_sets_pending(self):
+        zone = self._create_active_zone(email='info@example.org')
+
+        zone.email = 'info@example.net'
+        self.central_service.update_zone(self.admin_context, zone)
+
+        zone = self.central_service.get_zone(self.admin_context, zone.id)
+        self.assertEqual('PENDING', zone.status)
+        self.assertEqual('UPDATE', zone.action)
+        self.assertTrue(zone.increment_serial)
+
+    def test_update_primary_zone_without_incrementing_serial_stays_active(
+            self):
+        zone = self._create_active_zone(email='info@example.org')
+
+        zone.description = 'new description'
+        self.central_service.update_zone(
+            self.admin_context, zone, increment_serial=False)
+
+        zone = self.central_service.get_zone(self.admin_context, zone.id)
+        self.assertEqual('new description', zone.description)
+        self.assertEqual('ACTIVE', zone.status)
+        self.assertEqual('NONE', zone.action)
+        self.assertFalse(zone.increment_serial)
+
+    def test_update_secondary_zone_without_incrementing_serial_sets_pending(
+            self):
+        fixture = self.get_zone_fixture('SECONDARY', 0)
+        fixture['email'] = CONF['service:central'].managed_resource_email
+        fixture['masters'] = [{'host': '192.0.2.10', 'port': 53}]
+        zone = self._create_active_zone(**fixture)
+
+        zone.description = 'new description'
+        self.central_service.update_zone(
+            self.admin_context, zone, increment_serial=False)
+
+        zone = self.central_service.get_zone(self.admin_context, zone.id)
+        self.assertEqual('PENDING', zone.status)
+        self.assertEqual('UPDATE', zone.action)
+
     def test_update_zone_name_fail(self):
         # Create a zone
         zone = self.create_zone(name='example.org.')

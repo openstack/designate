@@ -1089,6 +1089,11 @@ class Service(service.RPCService):
     def _update_zone(self, context, zone, increment_serial, changes):
         """Update zone
         """
+        # Without a serial increment the producer never sends this update to
+        # the worker, so the zone would wait in PENDING for periodic recovery.
+        if zone.type == constants.ZONE_PRIMARY and not increment_serial:
+            return self.storage.update_zone(context, zone)
+
         zone = self._update_zone_in_storage(
             context, zone, increment_serial=increment_serial
         )
