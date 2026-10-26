@@ -289,9 +289,14 @@ class PeriodicIncrementSerialTest(oslotest.base.BaseTestCase):
         self.task.my_partitions = 0, 9
 
     def test_increment_zone(self):
-        zone = RoObject(
+        observed_serials = []
+        self.worker_api.update_zone.side_effect = (
+            lambda _context, zone: observed_serials.append(zone.serial)
+        )
+        zone = RwObject(
             id=uuidutils.generate_uuid(),
             action='CREATE',
+            serial=1,
             increment_serial=True,
             delayed_notify=False,
         )
@@ -301,12 +306,14 @@ class PeriodicIncrementSerialTest(oslotest.base.BaseTestCase):
 
         self.central_api.increment_zone_serial.assert_called()
         self.worker_api.update_zone.assert_called()
+        self.assertEqual([123], observed_serials)
 
     def test_increment_zone_with_action_none(self):
         zone = RwObject(
             id=uuidutils.generate_uuid(),
             action='NONE',
             status='ACTIVE',
+            serial=1,
             increment_serial=True,
             delayed_notify=False,
         )
@@ -321,9 +328,10 @@ class PeriodicIncrementSerialTest(oslotest.base.BaseTestCase):
         self.assertEqual('PENDING', zone.status)
 
     def test_increment_zone_with_delayed_notify(self):
-        zone = RoObject(
+        zone = RwObject(
             id=uuidutils.generate_uuid(),
             action='CREATE',
+            serial=1,
             increment_serial=True,
             delayed_notify=True,
         )
@@ -333,6 +341,7 @@ class PeriodicIncrementSerialTest(oslotest.base.BaseTestCase):
 
         self.central_api.increment_zone_serial.assert_called()
         self.worker_api.update_zone.assert_not_called()
+        self.assertEqual(123, zone.serial)
 
     def test_increment_zone_skip_deleted(self):
         zone = RoObject(

@@ -1,0 +1,10 @@
+---
+fixes:
+  - |
+    Fixed `bug 2171837`_ where the ``increment_serial`` producer task sent
+    the previous zone serial to the worker after Central generated a new
+    serial. The worker now waits for authoritative nameservers to reach the
+    new serial, preventing zones and records from remaining in ``PENDING``
+    because success was reported too early.
+
+    .. _bug 2171837: https://bugs.launchpad.net/designate/+bug/2171837

@@ -308,6 +308,10 @@ class PeriodicIncrementSerialTask(PeriodicTask):
                 continue
 
             serial = self.central_api.increment_zone_serial(ctxt, zone)
+            # The zone is passed to Central over RPC, so the producer's
+            # object still has the previous serial. Keep it in sync before
+            # sending it to Worker.
+            zone.serial = serial
             LOG.debug(
                 'Incremented serial for %(id)s to %(serial)d',
                 {
