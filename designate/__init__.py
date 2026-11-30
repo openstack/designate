@@ -23,6 +23,15 @@ os.environ['EVENTLET_NO_GREENDNS'] = 'yes'
 
 from oslo_concurrency import lockutils  # noqa
 from oslo_log import log  # noqa
+from oslo_service import backend as service_backend  # noqa
+
+# Designate runs on the threading backend. Register it as the oslo.service
+# default so modules imported outside the service entry points, such as the
+# documentation build, do not fall back to eventlet, which oslo.service still
+# selects by default and Designate no longer depends on. An explicit
+# init_backend() call still wins.
+service_backend.register_backend_default_hook(
+    lambda: service_backend.BackendType.THREADING)
 
 BASE_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '../'))
 

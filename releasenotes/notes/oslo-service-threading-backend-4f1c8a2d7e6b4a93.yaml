@@ -1,0 +1,10 @@
+---
+fixes:
+  - |
+    Designate now registers the ``threading`` backend as the default for
+    ``oslo.service``. Previously only the service entry points selected it,
+    so importing Designate modules from other contexts, including the
+    documentation build, fell back to the ``eventlet`` backend. Since
+    ``oslo.service`` 4.9.0 makes eventlet an optional extra, that import
+    failed when eventlet was not installed. An explicit
+    ``oslo_service.backend.init_backend()`` call is still honoured.
