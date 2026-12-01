@@ -1,0 +1,11 @@
+---
+features:
+  - |
+    Added the ``[DEFAULT] internal_context_roles`` option. It sets the roles
+    of the administrative context that Designate services use for their own
+    internal calls, for example the producer and worker calls to central.
+    The default is ``admin,reader``, which is the previous fixed value.
+    Operators that override policy rules to require a different role, such
+    as ``role:dns-admin``, can add that role here so that internal calls,
+    for example ``purge_zones``, ``xfr_zone`` and ``update_zone``, still
+    pass policy checks.
