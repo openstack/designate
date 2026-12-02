@@ -379,6 +379,13 @@ zone_name_filter:
   required: false
   type: string
 
+zone_pool_id_filter:
+  description: |
+    Filter results to only show zones that have a pool_id matching the filter
+  in: query
+  required: false
+  type: string
+
 zone_status_filter:
   description: |
     Filter results to only show zones that have a status matching the filter

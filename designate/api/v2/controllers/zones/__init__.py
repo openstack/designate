@@ -68,7 +68,7 @@ class ZonesController(rest.RestController):
 
         # Extract any filter params.
         accepted_filters = ('name', 'type', 'email', 'status',
-                            'description', 'ttl', )
+                            'description', 'ttl', 'pool_id', )
 
         criterion = self._apply_filter_params(
             params, accepted_filters, {})

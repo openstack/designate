@@ -1,0 +1,7 @@
+---
+features:
+  - |
+    Zones can now be filtered by pool with ``GET /v2/zones?pool_id=<id>``.
+    ``pool_id`` was already part of the zone resource - it is returned in the
+    response and can be set on create - but it was not an accepted filter, so
+    listing the zones of a single pool was not expressible through the API.
