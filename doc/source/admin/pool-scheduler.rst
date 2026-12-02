@@ -113,7 +113,17 @@ add the filters that you want the scheduler to use to the
 .. code-block:: ini
 
     [service:central]
-    scheduler_filters = attribute, pool_id_attribute, fallback, random, my_custom_filter
+    scheduler_filters = attribute, fallback, random, my_custom_filter
 
 .. important::
   The scheduler runs the filters list from left to right.
+
+.. warning::
+  Do not enable ``attribute`` and ``pool_id_attribute`` together. The
+  ``attribute`` filter requires every pool it keeps to define every
+  attribute key present on the zone, including ``pool_id``. Since pools
+  do not define a ``pool_id`` attribute, any zone that specifies
+  ``pool_id`` will have its target pool removed by the ``attribute``
+  filter before ``pool_id_attribute`` runs, and the zone will be
+  scheduled to the default pool instead of the pool it requested - see
+  :ref:`configpools` for supported single-mechanism configurations.
