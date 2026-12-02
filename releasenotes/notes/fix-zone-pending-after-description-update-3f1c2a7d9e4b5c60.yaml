@@ -1,0 +1,6 @@
+---
+fixes:
+  - |
+    Fixed a primary zone staying in ``PENDING`` status for several minutes
+    after an update that does not change any data served by the
+    nameservers, such as its description.
