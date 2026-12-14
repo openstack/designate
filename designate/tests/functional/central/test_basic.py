@@ -1684,6 +1684,54 @@ class CentralZoneExportTests(CentralBasic):
 
 
 class CentralStatusTests(CentralBasic):
+    def test_update_status_holds_zone_lock_until_commit(self):
+        zone = unit.RwObject(
+            id='uuid', action='UPDATE', status='PENDING', serial=1,
+        )
+        self.service.storage.get_zone.return_value = zone
+        self.service.storage.find_records.return_value = []
+        session = mock.MagicMock()
+
+        def check_lock(*args):
+            self.assertTrue(
+                self.service.zone_lock_local.has_lock(b'zone-uuid'))
+            return False
+
+        session.__exit__.side_effect = check_lock
+        self.useFixture(fixtures.MockPatch(
+            'designate.storage.sql.get_write_session', return_value=session))
+
+        updated_zone = self.service.update_status(
+            self.context, zone.id, 'SUCCESS', 1, 'UPDATE')
+
+        session.__exit__.assert_called_once_with(None, None, None)
+        self.assertEqual('NONE', updated_zone.action)
+        self.assertEqual('ACTIVE', updated_zone.status)
+        self.assertFalse(
+            self.service.zone_lock_local.has_lock(b'zone-uuid'))
+
+    def test_update_status_holds_zone_lock_until_rollback(self):
+        self.service.storage.get_zone.side_effect = exceptions.ZoneNotFound
+        session = mock.MagicMock()
+
+        def check_lock(*args):
+            self.assertTrue(
+                self.service.zone_lock_local.has_lock(b'zone-uuid'))
+            return False
+
+        session.__exit__.side_effect = check_lock
+        self.useFixture(fixtures.MockPatch(
+            'designate.storage.sql.get_write_session', return_value=session))
+
+        self.assertRaises(
+            rpc_dispatcher.ExpectedException, self.service.update_status,
+            self.context, 'uuid', 'SUCCESS', 1, 'UPDATE')
+
+        session.__enter__.return_value.rollback.assert_called_once_with()
+        self.assertEqual(1, session.__exit__.call_count)
+        self.assertFalse(
+            self.service.zone_lock_local.has_lock(b'zone-uuid'))
+
     def test_update_zone_or_record_status_no_zone(self):
         zone = unit.RwObject(
             id='uuid',

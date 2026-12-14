@@ -2536,8 +2536,8 @@ class Service(service.RPCService):
     @rpc.expected_exceptions()
     @notification.notify_type('dns.domain.update')
     @notification.notify_type('dns.zone.update')
-    @transaction
     @lock.synchronized_zone()
+    @transaction
     def update_status(self, context, zone_id, status, serial, action=None):
         """
         :param context: Security context information.
