@@ -135,3 +135,4 @@ class ApiV2SharedZonesTest(v2.ApiV2TestCase):
 
         # Check the headers are what we expect
         self.assertEqual(204, response.status_int)
+        self.assertEqual(b'', response.body)

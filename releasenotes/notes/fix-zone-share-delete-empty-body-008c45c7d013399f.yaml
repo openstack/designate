@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    Fixed zone share deletion returning ``204`` with a ``null`` body.
+    Proxies such as Envoy rejected the response, which could surface as
+    a ``404`` after a retry. See `bug 2138433
+    <https://bugs.launchpad.net/designate/+bug/2138433>`_.

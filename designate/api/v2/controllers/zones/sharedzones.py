@@ -96,7 +96,7 @@ class SharedZonesController(rest.RestController):
         return DesignateAdapter.render(
             'API_v2', zone_share, request=request)
 
-    @pecan.expose(template='json:', content_type='application/json')
+    @pecan.expose(template=None, content_type='application/json')
     @utils.validate_uuid('zone_id', 'zone_share_id')
     def delete_one(self, zone_id, zone_share_id):
         """Unshare Zone"""
@@ -108,3 +108,4 @@ class SharedZonesController(rest.RestController):
         response.status_int = 204
 
         LOG.info("Unshared %(zone)s", {'zone': zone})
+        return ''
