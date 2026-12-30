@@ -16,10 +16,16 @@
 
 from unittest import mock
 
+from oslo_config import fixture as cfg_fixture
 import oslotest.base
 
+import designate.conf
 from designate import context
+from designate import exceptions
 from designate import policy
+from designate.tests import base_fixtures
+
+CONF = designate.conf.CONF
 
 
 class TestDesignateContext(oslotest.base.BaseTestCase):
@@ -74,3 +80,58 @@ class TestDesignateContext(oslotest.base.BaseTestCase):
             user_auth_plugin='user_auth_plugin'
         )
         self.assertEqual('user_auth_plugin', ctx.get_auth_plugin())
+
+
+class TestDesignateAdminContext(oslotest.base.BaseTestCase):
+    def setUp(self):
+        super().setUp()
+        self.useFixture(cfg_fixture.Config(CONF))
+        self.useFixture(base_fixtures.PolicyFixture())
+
+    def test_get_admin_context_default_roles(self):
+        ctxt = context.DesignateContext.get_admin_context()
+
+        self.assertTrue(ctxt.is_admin)
+        self.assertEqual(['admin', 'reader'], ctxt.roles)
+
+    def test_get_admin_context_configured_roles(self):
+        CONF.set_override(
+            'internal_context_roles', ['admin', 'reader', 'dns-admin']
+        )
+        ctxt = context.DesignateContext.get_admin_context()
+
+        self.assertTrue(ctxt.is_admin)
+        self.assertEqual(['admin', 'reader', 'dns-admin'], ctxt.roles)
+
+    def test_get_admin_context_roles_not_shared(self):
+        ctxt = context.DesignateContext.get_admin_context()
+        ctxt.roles.append('other')
+
+        self.assertEqual(
+            ['admin', 'reader'],
+            context.DesignateContext.get_admin_context().roles
+        )
+
+    def test_get_admin_context_kwargs(self):
+        ctxt = context.DesignateContext.get_admin_context(project_id='p1')
+
+        self.assertEqual('p1', ctxt.project_id)
+        self.assertTrue(ctxt.is_admin)
+        self.assertEqual(['admin', 'reader'], ctxt.roles)
+
+    def test_policy_requiring_custom_role(self):
+        policy.init()
+        policy.set_rules(
+            {'purge_zones': 'role:dns-admin'}, default_rule='default'
+        )
+
+        ctxt = context.DesignateContext.get_admin_context()
+        self.assertRaises(
+            exceptions.Forbidden, policy.check, 'purge_zones', ctxt
+        )
+
+        CONF.set_override(
+            'internal_context_roles', ['admin', 'reader', 'dns-admin']
+        )
+        ctxt = context.DesignateContext.get_admin_context()
+        self.assertTrue(policy.check('purge_zones', ctxt))

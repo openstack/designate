@@ -72,6 +72,18 @@ DESIGNATE_OPTS = [
 
     cfg.StrOpt('network_api', default='neutron', help='Which API to use.'),
 
+    cfg.ListOpt(
+        'internal_context_roles',
+        default=['admin', 'reader'],
+        help='Roles granted to the internal administrative context that '
+             'Designate services use for their own calls, for example the '
+             'producer and worker calls to central. No Keystone token is '
+             'involved in these calls, so policy rules are evaluated '
+             'against only these roles. Add a role here if policy '
+             'overrides require a role other than "admin" for rules that '
+             'internal calls use.'
+    ),
+
     # Notifications
     cfg.BoolOpt('notify_api_faults', default=False,
                 help='Send notifications if there\'s a failure in the API.'),

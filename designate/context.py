@@ -20,8 +20,10 @@ from keystoneauth1 import plugin
 from oslo_context import context
 from oslo_log import log as logging
 
+import designate.conf
 from designate import policy
 
+CONF = designate.conf.CONF
 LOG = logging.getLogger(__name__)
 
 
@@ -140,7 +142,7 @@ class DesignateContext(context.RequestContext):
     def get_admin_context(cls, **kwargs):
         # TODO(kiall): Remove Me
         kwargs['is_admin'] = True
-        kwargs['roles'] = ['admin', 'reader']
+        kwargs['roles'] = list(CONF.internal_context_roles)
 
         return cls(None, **kwargs)
 
